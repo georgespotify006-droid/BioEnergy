@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="BioEnergy">
+    <meta name="theme-color" content="#09090b">
+    <title>BioEnergy — Metabolic & Step Tracker</title>
+    <!-- Embedded Sun & Wave Home Screen Icon -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2309090b'/%3E%3Ccircle cx='90' cy='72' r='32' fill='%23f59e0b'/%3E%3Cpath d='M90 22v10M90 112v10M40 72h10M130 72h10M54 36l7 7M119 101l7 7M126 36l-7 7M61 101l-7 7' stroke='%23fbbf24' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M68 72a22 22 0 0 1 44 0' fill='none' stroke='%23fef3c7' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M30 138c22 0 32-18 54-18s32 28 54 28c11 0 17-6 22-12' fill='none' stroke='%23fb923c' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%2309090b'/%3E%3Ccircle cx='18' cy='14' r='6.5' fill='%23f59e0b'/%3E%3Cpath d='M5 27.5C9.5 27.5 11.5 23.5 16 23.5C20.5 23.5 22.5 29.5 27 29.5' fill='none' stroke='%23fb923c' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Prevent iOS Safari auto-zoom on input focus */
+        @media screen and (max-width: 768px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Symbolic Sun/Wave Emblem -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500/25 via-orange-500/15 to-zinc-900 border border-amber-500/45 flex items-center justify-center shadow-inner">
+                    <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="BioEnergy Sun & Wave Emblem">
+                        <circle cx="18" cy="14" r="6.5" fill="url(#sunGrad)" />
+                        <path d="M18 3.5V5.5M18 22.5V24.5M7.5 14H9.5M26.5 14H28.5M10.6 6.6L12 8M24 20L25.4 21.4M25.4 6.6L24 8M12 20L10.6 21.4" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M13.5 14C13.5 11.5147 15.5147 9.5 18 9.5C20.4853 9.5 22.5 11.5147 22.5 14" stroke="#FEF3C7" stroke-width="1.3" stroke-linecap="round"/>
+                        <path d="M5 27.5C9.5 27.5 11.5 23.5 16 23.5C20.5 23.5 22.5 29.5 27 29.5C29.2 29.5 30.5 28.2 31.5 27" stroke="#FB923C" stroke-width="2.2" stroke-linecap="round"/>
+                        <defs>
+                            <linearGradient id="sunGrad" x1="12" y1="8" x2="24" y2="20" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#FDE047"/>
+                                <stop offset="1" stop-color="#F97316"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-zinc-100 leading-tight">BioEnergy</h1>
+                    <p class="text-[11px] text-zinc-400">Warmth · Pulse · Oxidative Rhythm</p>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs & Unit Toggle -->
+            <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-2 sm:gap-3">
+                <nav class="flex items-center p-1 rounded-xl bg-zinc-900 border border-zinc-800 flex-1 sm:flex-initial">
+                    <button type="button" id="tabDashboardBtn" data-tab="dashboard" class="tab-btn flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-zinc-950 transition">
+                        Tracker
+                    </button>
+                    <button type="button" id="tabTimelineBtn" data-tab="timeline" class="tab-btn flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition">
+                        Progress
+                    </button>
+                    <button type="button" id="tabStepsBtn" data-tab="steps" class="tab-btn flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition">
+                        Steps
+                    </button>
+                </nav>
+
+                <!-- °F / °C Unit Switcher -->
+                <div class="flex items-center p-1 rounded-xl bg-zinc-900 border border-zinc-800 shrink-0" aria-label="Temperature Unit">
+                    <button type="button" id="unitFBtn" class="px-2.5 py-1.5 sm:py-1 rounded-md text-xs font-semibold bg-amber-500 text-zinc-950 transition">°F</button>
+                    <button type="button" id="unitCBtn" class="px-2.5 py-1.5 sm:py-1 rounded-md text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition">°C</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: TRACKER & TRENDS (DASHBOARD)                       -->
+        <!-- ========================================================= -->
+        <section id="dashboardTabView" class="space-y-6">
+            <!-- Summary Metric Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Latest Temperature Card -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/90 shadow-sm">
+                    <div class="flex items-center justify-between text-zinc-400 text-xs font-medium">
+                        <span>Latest Temperature</span>
+                        <i data-lucide="thermometer" class="w-4 h-4 text-amber-400"></i>
+                    </div>
+                    <div id="latestTempValue" class="text-2xl sm:text-3xl font-extrabold text-zinc-100 mt-2">98.9°F</div>
+                    <p id="latestTempContext" class="text-xs text-zinc-400 mt-1">Post-Meal · Today</p>
+                </div>
+
+                <!-- Latest Pulse Card -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/90 shadow-sm">
+                    <div class="flex items-center justify-between text-zinc-400 text-xs font-medium">
+                        <span>Latest Pulse</span>
+                        <i data-lucide="heart-pulse" class="w-4 h-4 text-rose-400"></i>
+                    </div>
+                    <div id="latestPulseValue" class="text-2xl sm:text-3xl font-extrabold text-zinc-100 mt-2">88 bpm</div>
+                    <p id="latestPulseContext" class="text-xs text-zinc-400 mt-1">Post-Meal resting pulse</p>
+                </div>
+
+                <!-- Metabolic State Card -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-zinc-900/80 to-zinc-900/80 border border-amber-500/25 shadow-sm">
+                    <div class="flex items-center justify-between text-amber-300 text-xs font-medium">
+                        <span>Bioenergetic Signal</span>
+                        <i data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
+                    </div>
+                    <div id="metabolicStateTitle" class="text-base sm:text-lg font-bold text-zinc-100 mt-2">Strong Bioenergetic Warmth</div>
+                    <p id="metabolicStateDesc" class="text-xs text-zinc-400 mt-1 leading-relaxed">Healthy body temperature paired with a calm, responsive pulse.</p>
+                </div>
+            </div>
+
+            <!-- Logger + Chart Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Log Vitals Form Card -->
+                <div class="lg:col-span-5 p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/90 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-bold text-zinc-100">Log Vitals</h2>
+                        <span class="text-[11px] text-zinc-500">Temp & Resting Pulse</span>
+                    </div>
+
+                    <!-- One-Tap Quick Log Presets -->
+                    <div class="p-3 rounded-xl bg-zinc-950/80 border border-zinc-800/90 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">One-Tap Quick Log</span>
+                            <span class="text-[10px] text-zinc-500">Instant save</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" data-preset="waking" class="quick-preset-btn py-2 px-2 rounded-xl bg-zinc-900 hover:bg-amber-500/15 border border-zinc-800 hover:border-amber-500/40 text-left transition">
+                                <div class="text-xs font-semibold text-zinc-100">Waking</div>
+                                <div class="text-[10px] text-zinc-400">98.0° · 78 bpm</div>
+                            </button>
+                            <button type="button" data-preset="postmeal" class="quick-preset-btn py-2 px-2 rounded-xl bg-zinc-900 hover:bg-amber-500/15 border border-zinc-800 hover:border-amber-500/40 text-left transition">
+                                <div class="text-xs font-semibold text-zinc-100">Post-Meal</div>
+                                <div class="text-[10px] text-zinc-400">98.8° · 86 bpm</div>
+                            </button>
+                            <button type="button" data-preset="afternoon" class="quick-preset-btn py-2 px-2 rounded-xl bg-zinc-900 hover:bg-amber-500/15 border border-zinc-800 hover:border-amber-500/40 text-left transition">
+                                <div class="text-xs font-semibold text-zinc-100">Afternoon</div>
+                                <div class="text-[10px] text-zinc-400">98.6° · 82 bpm</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <form id="vitalsForm" class="space-y-3.5">
+                        <!-- Context Selector -->
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1.5">Context</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" data-context="Waking" class="context-btn active py-2 px-3 rounded-xl text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/50 transition">
+                                    Waking
+                                </button>
+                                <button type="button" data-context="Post-Meal" class="context-btn py-2 px-3 rounded-xl text-xs font-medium bg-zinc-800/80 text-zinc-300 border border-zinc-700/70 hover:bg-zinc-800 transition">
+                                    Post-Meal
+                                </button>
+                                <button type="button" data-context="Afternoon" class="context-btn py-2 px-3 rounded-xl text-xs font-medium bg-zinc-800/80 text-zinc-300 border border-zinc-700/70 hover:bg-zinc-800 transition">
+                                    Afternoon
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Temperature & Pulse Inputs -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="tempInput" class="block text-xs font-medium text-zinc-400 mb-1">
+                                    Temp (<span id="tempUnitLabel">°F</span>)
+                                </label>
+                                <input id="tempInput" type="number" step="0.1" placeholder="98.6" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-amber-500 transition">
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="pulseInput" class="text-xs font-medium text-zinc-400">Pulse (bpm)</label>
+                                    <button type="button" id="tapBpmBtn" class="text-[11px] font-semibold text-amber-400 hover:text-amber-300">
+                                        Tap BPM
+                                    </button>
+                                </div>
+                                <input id="pulseInput" type="number" min="30" max="240" placeholder="82" required
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-amber-500 transition">
+                            </div>
+                        </div>
+
+                        <!-- Notes -->
+                        <div>
+                            <label for="notesInput" class="block text-xs font-medium text-zinc-400 mb-1">Notes (optional)</label>
+                            <input id="notesInput" type="text" placeholder="e.g., Warm hands, OJ + milk, sunlight..."
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-amber-500 transition">
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs tracking-wide transition shadow-sm">
+                            Save Reading
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Trend Chart & Recent Readings -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/90">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h2 class="text-sm font-bold text-zinc-100">Temperature & Pulse Trend</h2>
+                                <p class="text-xs text-zinc-400">Dual-series progression across logged readings</p>
+                            </div>
+                            <div class="flex items-center gap-3 text-xs">
+                                <span class="flex items-center gap-1.5 text-amber-400 font-medium">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Temp
+                                </span>
+                                <span class="flex items-center gap-1.5 text-rose-400 font-medium">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span> Pulse
+                                </span>
+                            </div>
+                        </div>
+                        <div class="w-full overflow-hidden">
+                            <svg id="vitalsChartSvg" viewBox="0 0 600 190" class="w-full h-44"></svg>
+                        </div>
+                    </div>
+
+                    <!-- Recent Logs -->
+                    <div class="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/90 space-y-3">
+                        <h3 class="text-sm font-bold text-zinc-100">Recent Readings</h3>
+                        <div id="recentLogsList" class="space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: CHRONOLOGICAL PROGRESS (APPLE HEALTH STYLE)        -->
+        <!-- ========================================================= -->
+        <section id="timelineTabView" class="hidden space-y-5">
+            <div class="p-5 rounded-2xl bg-zinc-900/75 border border-zinc-800/90 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">Chronological Progress</span>
+                        <div class="flex items-baseline gap-3 mt-1">
+                            <div id="timelineAverageValue" class="text-3xl font-extrabold text-zinc-100">98.3°F</div>
+                            <span id="timelineDateRange" class="text-xs text-zinc-400">All recorded logs</span>
+                        </div>
+                    </div>
+
+                    <!-- Metric Toggle & Order -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <div class="flex p-1 rounded-xl bg-zinc-950 border border-zinc-800">
+                            <button type="button" data-metric="temp" class="timeline-metric-btn px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-zinc-950 transition">
+                                Temperature
+                            </button>
+                            <button type="button" data-metric="pulse" class="timeline-metric-btn px-3 py-1 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition">
+                                Pulse
+                            </button>
+                        </div>
+                        <button type="button" id="timelineOrderBtn" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 transition">
+                            Oldest First ↑
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Context Filter Pills -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" data-context-filter="All" class="timeline-context-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/40 transition">All</button>
+                    <button type="button" data-context-filter="Waking" class="timeline-context-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-800 text-zinc-400 hover:text-zinc-200 transition">Waking</button>
+                    <button type="button" data-context-filter="Post-Meal" class="timeline-context-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-800 text-zinc-400 hover:text-zinc-200 transition">Post-Meal</button>
+                    <button type="button" data-context-filter="Afternoon" class="timeline-context-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-800 text-zinc-400 hover:text-zinc-200 transition">Afternoon</button>
+                </div>
+
+                <!-- Chronological Bar Chart -->
+                <div id="timelineBarChart" class="h-36 pt-4 px-2 flex items-end gap-2 border-t border-zinc-800/80 overflow-x-auto"></div>
+            </div>
+
+            <!-- Chronological Entry List -->
+            <div id="timelineEntriesList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: STEP COUNTER                                       -->
+        <!-- ========================================================= -->
+        <section id="stepsTabView" class="hidden space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="p-4 sm:p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/90">
+                    <div class="flex items-center justify-between text-xs font-medium text-zinc-400">
+                        <span>Daily Step Average</span>
+                        <i data-lucide="footprints" class="w-4 h-4 text-emerald-400"></i>
+                    </div>
+                    <div id="stepsAvgValue" class="text-2xl sm:text-3xl font-extrabold text-zinc-100 mt-2">8,450</div>
+                    <p id="stepsDistanceText" class="text-xs text-zinc-400 mt-1">~6.4 km / day</p>
+                </div>
+
+                <div class="p-4 sm:p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/90">
+                    <div class="flex items-center justify-between text-xs font-medium text-zinc-400">
+                        <span>Personal Best Day</span>
+                        <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
+                    </div>
+                    <div id="stepsBestValue" class="text-2xl sm:text-3xl font-extrabold text-zinc-100 mt-2">11,200</div>
+                    <p class="text-xs text-zinc-400 mt-1">10k daily goal benchmark</p>
+                </div>
+
+                <div class="p-4 sm:p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/90">
+                    <div class="flex items-center justify-between text-xs font-medium text-zinc-400">
+                        <span>Total Logged Steps</span>
+                        <i data-lucide="activity" class="w-4 h-4 text-sky-400"></i>
+                    </div>
+                    <div id="stepsTotalValue" class="text-2xl sm:text-3xl font-extrabold text-zinc-100 mt-2">42,250</div>
+                    <p id="stepsCountSubtitle" class="text-xs text-zinc-400 mt-1">Across 5 logged days</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Log Steps Card -->
+                <div class="lg:col-span-5 p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/90 space-y-4">
+                    <h2 class="text-sm font-bold text-zinc-100">Log Daily Steps</h2>
+
+                    <form id="stepsForm" class="space-y-3.5">
+                        <div>
+                            <label for="stepDateInput" class="block text-xs font-medium text-zinc-400 mb-1">Date</label>
+                            <input id="stepDateInput" type="date" required
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-emerald-500 transition">
+                        </div>
+
+                        <div>
+                            <label for="stepCountInput" class="block text-xs font-medium text-zinc-400 mb-1">Step Count</label>
+                            <input id="stepCountInput" type="number" min="0" step="1" placeholder="8500" required
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-emerald-500 transition">
+                            <!-- Quick Add Buttons -->
+                            <div class="grid grid-cols-3 gap-2 mt-2">
+                                <button type="button" data-add-steps="1000" class="quick-step-btn py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-emerald-300 transition">+1,000</button>
+                                <button type="button" data-add-steps="2500" class="quick-step-btn py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-emerald-300 transition">+2,500</button>
+                                <button type="button" data-add-steps="5000" class="quick-step-btn py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-emerald-300 transition">+5,000</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="stepTagInput" class="block text-xs font-medium text-zinc-400 mb-1">Walk Type</label>
+                            <select id="stepTagInput" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-emerald-500 transition">
+                                <option value="Morning Sun Walk">Morning Sun Walk</option>
+                                <option value="Post-Meal Walk">Post-Meal Walk</option>
+                                <option value="Daily Movement">Daily Movement</option>
+                                <option value="Outdoor Hike">Outdoor Hike</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="stepNotesInput" class="block text-xs font-medium text-zinc-400 mb-1">Notes (optional)</label>
+                            <input id="stepNotesInput" type="text" placeholder="e.g., Easy sunlight walk after lunch"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:border-emerald-500 transition">
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs tracking-wide transition">
+                            Save Step Entry
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Step Chart & History -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/90">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h2 class="text-sm font-bold text-zinc-100">Chronological Step History</h2>
+                                <p class="text-xs text-zinc-400">Daily movement bars (10,000 step target)</p>
+                            </div>
+                            <button type="button" id="stepsOrderBtn" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 transition">
+                                Oldest First ↑
+                            </button>
+                        </div>
+                        <div id="stepsBarChart" class="h-36 pt-4 px-2 flex items-end gap-2 border-t border-zinc-800/80 overflow-x-auto"></div>
+                    </div>
+
+                    <div id="stepsHistoryList" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Safe localStorage wrapper with in-memory fallback
+        const memoryStore = {};
+        function safeGetItem(key) {
+            try {
+                return window.localStorage.getItem(key);
+            } catch (e) {
+                return memoryStore[key] || null;
+            }
+        }
+        function safeSetItem(key, value) {
+            try {
+                window.localStorage.setItem(key, value);
+            } catch (e) {
+                memoryStore[key] = value;
+            }
+        }
+
+        function getInitialSampleData() {
+            const now = Date.now();
+            const day = 86400000;
+            return [
+                { id: now - 5 * day, timestamp: now - 5 * day, context: 'Waking', temp: 97.6, unit: 'F', pulse: 72, notes: 'Cool morning baseline' },
+                { id: now - 4 * day, timestamp: now - 4 * day, context: 'Post-Meal', temp: 98.4, unit: 'F', pulse: 82, notes: 'OJ + eggs + sugar' },
+                { id: now - 3 * day, timestamp: now - 3 * day, context: 'Waking', temp: 97.9, unit: 'F', pulse: 76, notes: 'Better sleep warmth' },
+                { id: now - 2 * day, timestamp: now - 2 * day, context: 'Afternoon', temp: 98.7, unit: 'F', pulse: 85, notes: 'Warm hands and feet' },
+                { id: now - 1 * day, timestamp: now - 1 * day, context: 'Waking', temp: 98.2, unit: 'F', pulse: 80, notes: 'Steady morning pulse' },
+                { id: now - 3600000 * 3, timestamp: now - 3600000 * 3, context: 'Post-Meal', temp: 98.9, unit: 'F', pulse: 88, notes: 'Strong post-meal response' }
+            ];
+        }
+
+        function getInitialStepData() {
+            const now = Date.now();
+            const day = 86400000;
+            const toISO = (ts) => new Date(ts).toISOString().slice(0, 10);
+            return [
+                { id: 101, date: toISO(now - 4 * day), steps: 6800, tag: 'Post-Meal Walk', notes: 'Easy evening walk' },
+                { id: 102, date: toISO(now - 3 * day), steps: 8400, tag: 'Morning Sun Walk', notes: 'Bright morning light' },
+                { id: 103, date: toISO(now - 2 * day), steps: 11200, tag: 'Outdoor Hike', notes: 'Warm hands throughout' },
+                { id: 104, date: toISO(now - 1 * day), steps: 7950, tag: 'Daily Movement', notes: 'Steady pace' },
+                { id: 105, date: toISO(now), steps: 9100, tag: 'Morning Sun Walk', notes: 'Felt energized' }
+            ];
+        }
+
+        let unit = safeGetItem('bioenergy_unit') || 'F';
+        let entries = [];
+        try {
+            const raw = safeGetItem('bioenergy_entries');
+            entries = raw ? JSON.parse(raw) : getInitialSampleData();
+            if (!Array.isArray(entries) || entries.length === 0) {
+                entries = getInitialSampleData();
+            }
+        } catch (e) {
+            entries = getInitialSampleData();
+        }
+
+        let stepEntries = [];
+        try {
+            const rawSteps = safeGetItem('bioenergy_steps');
+            stepEntries = rawSteps ? JSON.parse(rawSteps) : getInitialStepData();
+            if (!Array.isArray(stepEntries) || stepEntries.length === 0) {
+                stepEntries = getInitialStepData();
+            }
+        } catch (e) {
+            stepEntries = getInitialStepData();
+        }
+
+        let selectedContext = 'Waking';
+        let activeTab = 'dashboard';
+        let timelineMetric = 'temp';
+        let timelineOrder = 'asc';
+        let timelineContextFilter = 'All';
+        let stepsOrder = 'asc';
+        let tapTimestamps = [];
+
+        function fToC(f) {
+            return (Number(f) - 32) * (5 / 9);
+        }
+
+        function cToF(c) {
+            return (Number(c) * (9 / 5)) + 32;
+        }
+
+        function formatTemp(value, fromUnit, toUnit) {
+            const num = Number(value);
+            if (Number.isNaN(num)) return '--';
+            if (fromUnit === toUnit) return num.toFixed(1);
+            return (fromUnit === 'F' ? fToC(num) : cToF(num)).toFixed(1);
+        }
+
+        function saveEntries() {
+            safeSetItem('bioenergy_entries', JSON.stringify(entries));
+        }
+
+        function saveStepEntries() {
+            safeSetItem('bioenergy_steps', JSON.stringify(stepEntries));
+        }
+
+        function showToast(message, type = 'success') {
+            try {
+                const container = document.getElementById('toastContainer');
+                if (!container) return;
+                const toast = document.createElement('div');
+                const colorClass = type === 'error'
+                    ? 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+                    : 'bg-zinc-900/95 border-amber-500/40 text-zinc-100';
+                toast.className = `px-4 py-2.5 rounded-xl border text-xs font-medium shadow-lg transition-all duration-300 ${colorClass}`;
+                toast.textContent = message;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    setTimeout(() => toast.remove(), 250);
+                }, 2400);
+            } catch (e) {
+                console.log(message);
+            }
+        }
+
+        function escapeHTML(str) {
+            return String(str || '').replace(/[&<>"']/g, (m) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function updateUnitUI() {
+            safeSetItem('bioenergy_unit', unit);
+            const fBtn = document.getElementById('unitFBtn');
+            const cBtn = document.getElementById('unitCBtn');
+            const label = document.getElementById('tempUnitLabel');
+            const input = document.getElementById('tempInput');
+
+            if (fBtn && cBtn) {
+                if (unit === 'F') {
+                    fBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500 text-zinc-950 transition';
+                    cBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition';
+                } else {
+                    cBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500 text-zinc-950 transition';
+                    fBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition';
+                }
+            }
+
+            if (label) label.textContent = `°${unit}`;
+            if (input) {
+                input.placeholder = unit === 'F' ? '98.6' : '37.0';
+                if (input.value && !Number.isNaN(parseFloat(input.value))) {
+                    const prevUnit = unit === 'F' ? 'C' : 'F';
+                    input.value = formatTemp(parseFloat(input.value), prevUnit, unit);
+                }
+            }
+
+            // Update preset labels to reflect active unit
+            const presetCards = document.querySelectorAll('.quick-preset-btn');
+            const presetTempsF = { waking: 98.0, postmeal: 98.8, afternoon: 98.6 };
+            const presetPulses = { waking: 78, postmeal: 86, afternoon: 82 };
+            presetCards.forEach(btn => {
+                const key = btn.dataset.preset;
+                const sub = btn.querySelector('div:last-child');
+                if (sub && presetTempsF[key] !== undefined) {
+                    const dispT = unit === 'F' ? presetTempsF[key].toFixed(1) : fToC(presetTempsF[key]).toFixed(1);
+                    sub.textContent = `${dispT}° · ${presetPulses[key]} bpm`;
+                }
+            });
+
+            renderDashboard();
+            if (activeTab === 'timeline') {
+                renderChronologicalTimeline();
+            }
+        }
+
+        function setActiveTab(tabName) {
+            activeTab = tabName;
+            const views = {
+                dashboard: document.getElementById('dashboardTabView'),
+                timeline: document.getElementById('timelineTabView'),
+                steps: document.getElementById('stepsTabView')
+            };
+            const buttons = {
+                dashboard: document.getElementById('tabDashboardBtn'),
+                timeline: document.getElementById('tabTimelineBtn'),
+                steps: document.getElementById('tabStepsBtn')
+            };
+
+            Object.keys(views).forEach(key => {
+                if (views[key]) {
+                    views[key].classList.toggle('hidden', key !== tabName);
+                }
+                if (buttons[key]) {
+                    buttons[key].className = key === tabName
+                        ? 'tab-btn flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-zinc-950 transition'
+                        : 'tab-btn flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition';
+                }
+            });
+
+            if (tabName === 'dashboard') {
+                renderDashboard();
+            } else if (tabName === 'timeline') {
+                renderChronologicalTimeline();
+            } else if (tabName === 'steps') {
+                renderStepsTab();
+            }
+        }
+
+        function renderDashboard() {
+            const latestTempEl = document.getElementById('latestTempValue');
+            const latestTempSubEl = document.getElementById('latestTempContext');
+            const latestPulseEl = document.getElementById('latestPulseValue');
+            const latestPulseSubEl = document.getElementById('latestPulseContext');
+            const stateTitleEl = document.getElementById('metabolicStateTitle');
+            const stateDescEl = document.getElementById('metabolicStateDesc');
+
+            if (!entries.length) {
+                if (latestTempEl) latestTempEl.textContent = '--';
+                if (latestPulseEl) latestPulseEl.textContent = '--';
+                renderLogsList([]);
+                renderChart([]);
+                return;
+            }
+
+            const sorted = [...entries].sort((a, b) => a.timestamp - b.timestamp);
+            const latest = sorted[sorted.length - 1];
+            const displayTemp = Number(formatTemp(latest.temp, latest.unit || 'F', unit));
+
+            if (latestTempEl) latestTempEl.textContent = `${displayTemp.toFixed(1)}°${unit}`;
+            if (latestTempSubEl) latestTempSubEl.textContent = `${latest.context} · ${new Date(latest.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+            if (latestPulseEl) latestPulseEl.textContent = `${latest.pulse} bpm`;
+            if (latestPulseSubEl) latestPulseSubEl.textContent = `${latest.context} resting pulse`;
+
+            const tempF = unit === 'F' ? displayTemp : cToF(displayTemp);
+            const pulse = Number(latest.pulse);
+
+            let title = 'Moderate Oxidative Pace';
+            let desc = 'Temperature and pulse are in a steady middle range.';
+            if (tempF >= 98.4 && pulse >= 78 && pulse <= 94) {
+                title = 'Strong Bioenergetic Warmth';
+                desc = 'Healthy body temperature paired with a calm, responsive pulse.';
+            } else if (tempF < 98.0 && pulse >= 88) {
+                title = 'Adrenaline / Stress Compensation';
+                desc = 'Pulse is elevated while temperature stays cool—often linked to low glycogen or stress hormones.';
+            } else if (tempF < 98.0 && pulse < 75) {
+                title = 'Low / Sluggish Metabolic Rate';
+                desc = 'Both temperature and pulse are on the lower side.';
+            }
+
+            if (stateTitleEl) stateTitleEl.textContent = title;
+            if (stateDescEl) stateDescEl.textContent = desc;
+
+            renderLogsList(sorted);
+            renderChart(sorted);
+        }
+
+        function renderLogsList(sortedEntries) {
+            const container = document.getElementById('recentLogsList');
+            if (!container) return;
+
+            if (!sortedEntries.length) {
+                container.innerHTML = `<p class="text-xs text-zinc-500 py-3 text-center">No readings logged yet.</p>`;
+                return;
+            }
+
+            const recent = [...sortedEntries].reverse().slice(0, 8);
+            container.innerHTML = recent.map(item => {
+                const tVal = formatTemp(item.temp, item.unit || 'F', unit);
+                const dateStr = new Date(item.timestamp).toLocaleDateString([], { month: 'short', day: 'numeric' });
+                const timeStr = new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-950/70 border border-zinc-800/80">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-semibold text-amber-300">${escapeHTML(item.context)}</span>
+                                <span class="text-[11px] text-zinc-500">${dateStr} · ${timeStr}</span>
+                            </div>
+                            ${item.notes ? `<p class="text-xs text-zinc-400 mt-0.5">${escapeHTML(item.notes)}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-3 text-right">
+                            <div>
+                                <div class="text-sm font-bold text-zinc-100">${tVal}°${unit}</div>
+                                <div class="text-xs text-rose-400 font-medium">${item.pulse} bpm</div>
+                            </div>
+                            <button type="button" onclick="deleteEntry(${item.id})" class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-zinc-800 transition" title="Delete entry">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteEntry(id) {
+            entries = entries.filter(e => e.id !== id);
+            saveEntries();
+            renderDashboard();
+            if (activeTab === 'timeline') renderChronologicalTimeline();
+            showToast('Entry removed');
+        }
+
+        function deleteStepEntry(id) {
+            stepEntries = stepEntries.filter(s => s.id !== id);
+            saveStepEntries();
+            renderStepsTab();
+            showToast('Step entry removed');
+        }
+
+        function renderChart(sortedEntries) {
+            const svg = document.getElementById('vitalsChartSvg');
+            if (!svg) return;
+            const width = 600;
+            const height = 190;
+            const pad = { top: 18, right: 36, bottom: 26, left: 36 };
+
+            if (!sortedEntries.length) {
+                svg.innerHTML = `<text x="300" y="95" text-anchor="middle" fill="#71717a" font-size="13">No readings yet</text>`;
+                return;
+            }
+
+            const recent = sortedEntries.slice(-14);
+            const temps = recent.map(e => Number(formatTemp(e.temp, e.unit || 'F', unit)));
+            const pulses = recent.map(e => Number(e.pulse));
+
+            const minT = Math.min(...temps) - 0.3;
+            const maxT = Math.max(...temps) + 0.3;
+            const minP = Math.min(...pulses) - 5;
+            const maxP = Math.max(...pulses) + 5;
+
+            const innerW = width - pad.left - pad.right;
+            const innerH = height - pad.top - pad.bottom;
+
+            const getX = (idx) => {
+                if (recent.length === 1) return pad.left + innerW / 2;
+                return pad.left + (idx / (recent.length - 1)) * innerW;
+            };
+            const getTempY = (t) => pad.top + innerH - ((t - minT) / Math.max(0.1, maxT - minT)) * innerH;
+            const getPulseY = (p) => pad.top + innerH - ((p - minP) / Math.max(1, maxP - minP)) * innerH;
+
+            const tempPoints = temps.map((t, i) => `${getX(i).toFixed(1)},${getTempY(t).toFixed(1)}`).join(' ');
+            const pulsePoints = pulses.map((p, i) => `${getX(i).toFixed(1)},${getPulseY(p).toFixed(1)}`).join(' ');
+
+            const tempDots = temps.map((t, i) => `
+                <circle cx="${getX(i).toFixed(1)}" cy="${getTempY(t).toFixed(1)}" r="4" fill="#f59e0b">
+                    <title>${t.toFixed(1)}°${unit} (${recent[i].context})</title>
+                </circle>
+            `).join('');
+
+            const pulseDots = pulses.map((p, i) => `
+                <circle cx="${getX(i).toFixed(1)}" cy="${getPulseY(p).toFixed(1)}" r="3.5" fill="#fb7185">
+                    <title>${p} bpm (${recent[i].context})</title>
+                </circle>
+            `).join('');
+
+            const labels = recent.map((e, i) => {
+                const d = new Date(e.timestamp).toLocaleDateString([], { month: 'numeric', day: 'numeric' });
+                return `<text x="${getX(i).toFixed(1)}" y="${height - 6}" text-anchor="middle" fill="#a1a1aa" font-size="10">${d}</text>`;
+            }).join('');
+
+            svg.innerHTML = `
+                <line x1="${pad.left}" y1="${pad.top + innerH}" x2="${width - pad.right}" y2="${pad.top + innerH}" stroke="#27272a" stroke-width="1" />
+                <polyline fill="none" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 3" points="${pulsePoints}" />
+                <polyline fill="none" stroke="#f59e0b" stroke-width="2.5" points="${tempPoints}" />
+                ${pulseDots}
+                ${tempDots}
+                ${labels}
+            `;
+        }
+
+        function renderChronologicalTimeline() {
+            const listEl = document.getElementById('timelineEntriesList');
+            const avgEl = document.getElementById('timelineAverageValue');
+            const rangeEl = document.getElementById('timelineDateRange');
+            const barChartEl = document.getElementById('timelineBarChart');
+
+            if (!listEl) return;
+
+            let filtered = [...entries].sort((a, b) => a.timestamp - b.timestamp);
+            if (timelineContextFilter !== 'All') {
+                filtered = filtered.filter(e => e.context === timelineContextFilter);
+            }
+
+            if (!filtered.length) {
+                if (avgEl) avgEl.textContent = '--';
+                if (rangeEl) rangeEl.textContent = 'No matching entries';
+                if (barChartEl) barChartEl.innerHTML = '';
+                listEl.innerHTML = `<div class="p-6 text-center text-xs text-zinc-500 bg-zinc-900/60 rounded-2xl border border-zinc-800">No entries for this filter yet.</div>`;
+                return;
+            }
+
+            const values = filtered.map(e => timelineMetric === 'temp'
+                ? Number(formatTemp(e.temp, e.unit || 'F', unit))
+                : Number(e.pulse)
+            );
+            const avg = values.reduce((acc, v) => acc + v, 0) / values.length;
+
+            if (avgEl) {
+                avgEl.textContent = timelineMetric === 'temp'
+                    ? `${avg.toFixed(1)}°${unit}`
+                    : `${Math.round(avg)} bpm`;
+            }
+
+            if (rangeEl) {
+                const startStr = new Date(filtered[0].timestamp).toLocaleDateString([], { month: 'short', day: 'numeric' });
+                const endStr = new Date(filtered[filtered.length - 1].timestamp).toLocaleDateString([], { month: 'short', day: 'numeric' });
+                rangeEl.textContent = `${startStr} – ${endStr} (${filtered.length} logs)`;
+            }
+
+            if (barChartEl) {
+                const maxVal = Math.max(...values);
+                const minVal = Math.min(...values);
+                const span = Math.max(0.2, maxVal - minVal * 0.85);
+                barChartEl.innerHTML = filtered.map((e, idx) => {
+                    const val = values[idx];
+                    const pct = Math.max(18, Math.min(100, Math.round(((val - minVal * 0.85) / span) * 100)));
+                    const label = new Date(e.timestamp).toLocaleDateString([], { month: 'numeric', day: 'numeric' });
+                    return `
+                        <div class="flex-1 flex flex-col items-center justify-end h-full min-w-[24px]">
+                            <div class="w-full max-w-[28px] rounded-t-md bg-amber-500/80 hover:bg-amber-400 transition" style="height: ${pct}%" title="${val} (${e.context})"></div>
+                            <span class="text-[10px] text-zinc-500 mt-1 truncate w-full text-center">${label}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const orderedRows = filtered.map((item, idx) => ({
+                item,
+                stepNumber: idx + 1,
+                value: values[idx],
+                prevValue: idx > 0 ? values[idx - 1] : null
+            }));
+
+            if (timelineOrder === 'desc') {
+                orderedRows.reverse();
+            }
+
+            listEl.innerHTML = orderedRows.map(({ item, stepNumber, value, prevValue }) => {
+                let deltaBadge = `<span class="text-[11px] text-zinc-500">Baseline</span>`;
+                if (prevValue !== null) {
+                    const diff = value - prevValue;
+                    if (Math.abs(diff) < 0.05) {
+                        deltaBadge = `<span class="text-[11px] text-zinc-400">0.0</span>`;
+                    } else if (diff > 0) {
+                        const formattedDiff = timelineMetric === 'temp' ? `+${diff.toFixed(1)}°${unit}` : `+${Math.round(diff)} bpm`;
+                        deltaBadge = `<span class="text-[11px] text-emerald-400 font-medium">▲ ${formattedDiff}</span>`;
+                    } else {
+                        const formattedDiff = timelineMetric === 'temp' ? `${diff.toFixed(1)}°${unit}` : `${Math.round(diff)} bpm`;
+                        deltaBadge = `<span class="text-[11px] text-amber-400 font-medium">▼ ${formattedDiff}</span>`;
+                    }
+                }
+
+                const formattedMain = timelineMetric === 'temp'
+                    ? `${value.toFixed(1)}°${unit}`
+                    : `${Math.round(value)} bpm`;
+
+                return `
+                    <div class="flex items-center justify-between p-3.5 rounded-2xl bg-zinc-900/75 border border-zinc-800/80">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">#${stepNumber}</span>
+                                <span class="text-xs font-semibold text-amber-300">${escapeHTML(item.context)}</span>
+                                <span class="text-xs text-zinc-500">${new Date(item.timestamp).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                            </div>
+                            ${item.notes ? `<p class="text-xs text-zinc-400 mt-1">${escapeHTML(item.notes)}</p>` : ''}
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm font-bold text-zinc-100">${formattedMain}</div>
+                            <div class="mt-0.5">${deltaBadge}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderStepsTab() {
+            const avgEl = document.getElementById('stepsAvgValue');
+            const distEl = document.getElementById('stepsDistanceText');
+            const bestEl = document.getElementById('stepsBestValue');
+            const totalEl = document.getElementById('stepsTotalValue');
+            const countSubEl = document.getElementById('stepsCountSubtitle');
+            const barChartEl = document.getElementById('stepsBarChart');
+            const listEl = document.getElementById('stepsHistoryList');
+
+            const sorted = [...stepEntries].sort((a, b) => a.date.localeCompare(b.date));
+
+            if (!sorted.length) {
+                if (avgEl) avgEl.textContent = '0';
+                if (distEl) distEl.textContent = '0.0 km / day';
+                if (bestEl) bestEl.textContent = '0';
+                if (totalEl) totalEl.textContent = '0';
+                if (countSubEl) countSubEl.textContent = 'No days logged yet';
+                if (barChartEl) barChartEl.innerHTML = '';
+                if (listEl) listEl.innerHTML = `<div class="p-6 text-center text-xs text-zinc-500 bg-zinc-900/60 rounded-2xl border border-zinc-800">No step entries yet.</div>`;
+                return;
+            }
+
+            const total = sorted.reduce((acc, s) => acc + Number(s.steps || 0), 0);
+            const avg = Math.round(total / sorted.length);
+            const best = Math.max(...sorted.map(s => Number(s.steps || 0)));
+            const avgKm = ((avg * 0.76) / 1000).toFixed(1);
+
+            if (avgEl) avgEl.textContent = avg.toLocaleString();
+            if (distEl) distEl.textContent = `~${avgKm} km / day`;
+            if (bestEl) bestEl.textContent = best.toLocaleString();
+            if (totalEl) totalEl.textContent = total.toLocaleString();
+            if (countSubEl) countSubEl.textContent = `Across ${sorted.length} logged ${sorted.length === 1 ? 'day' : 'days'}`;
+
+            if (barChartEl) {
+                const maxBar = Math.max(10000, best);
+                barChartEl.innerHTML = sorted.map(s => {
+                    const pct = Math.max(12, Math.min(100, Math.round((s.steps / maxBar) * 100)));
+                    const shortDate = s.date.slice(5);
+                    const reachedGoal = s.steps >= 10000;
+                    return `
+                        <div class="flex-1 flex flex-col items-center justify-end h-full min-w-[28px]">
+                            <div class="w-full max-w-[30px] rounded-t-md ${reachedGoal ? 'bg-emerald-400' : 'bg-emerald-500/70'} transition" style="height: ${pct}%" title="${s.steps.toLocaleString()} steps (${s.date})"></div>
+                            <span class="text-[10px] text-zinc-500 mt-1 truncate w-full text-center">${shortDate}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const displayRows = stepsOrder === 'desc' ? [...sorted].reverse() : sorted;
+            if (listEl) {
+                listEl.innerHTML = displayRows.map(item => {
+                    const goalBadge = item.steps >= 10000
+                        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">10k Goal ✨</span>`
+                        : '';
+                    return `
+                        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-zinc-900/75 border border-zinc-800/80">
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-xs font-bold text-zinc-100">${escapeHTML(item.date)}</span>
+                                    <span class="text-xs font-medium text-emerald-400">${escapeHTML(item.tag || 'Daily Movement')}</span>
+                                    ${goalBadge}
+                                </div>
+                                ${item.notes ? `<p class="text-xs text-zinc-400 mt-1">${escapeHTML(item.notes)}</p>` : ''}
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="text-right">
+                                    <div class="text-sm font-extrabold text-zinc-100">${Number(item.steps).toLocaleString()}</div>
+                                    <div class="text-[11px] text-zinc-500">steps</div>
+                                </div>
+                                <button type="button" onclick="deleteStepEntry(${item.id})" class="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-zinc-800 transition" title="Delete step entry">
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Default step date to today
+            const stepDateInput = document.getElementById('stepDateInput');
+            if (stepDateInput && !stepDateInput.value) {
+                stepDateInput.value = new Date().toISOString().slice(0, 10);
+            }
+
+            // Tab switching
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetTab = btn.dataset.tab;
+                    if (targetTab) setActiveTab(targetTab);
+                });
+            });
+
+            // Unit buttons
+            const unitFBtn = document.getElementById('unitFBtn');
+            const unitCBtn = document.getElementById('unitCBtn');
+            if (unitFBtn) unitFBtn.addEventListener('click', () => { unit = 'F'; updateUnitUI(); });
+            if (unitCBtn) unitCBtn.addEventListener('click', () => { unit = 'C'; updateUnitUI(); });
+
+            // Context Button Selection
+            document.querySelectorAll('.context-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedContext = btn.dataset.context || 'Waking';
+                    document.querySelectorAll('.context-btn').forEach(b => {
+                        b.className = 'context-btn py-2 px-3 rounded-xl text-xs font-medium bg-zinc-800/80 text-zinc-300 border border-zinc-700/70 hover:bg-zinc-800 transition';
+                    });
+                    btn.className = 'context-btn active py-2 px-3 rounded-xl text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/50 transition';
+                });
+            });
+
+            // One-Tap Quick-Log Presets
+            const quickPresets = {
+                waking: { context: 'Waking', tempF: 98.0, pulse: 78, notes: 'Quick log: Morning waking check' },
+                postmeal: { context: 'Post-Meal', tempF: 98.8, pulse: 86, notes: 'Quick log: Post-meal metabolic check' },
+                afternoon: { context: 'Afternoon', tempF: 98.6, pulse: 82, notes: 'Quick log: Afternoon energy check' }
+            };
+
+            document.querySelectorAll('.quick-preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    try {
+                        const preset = quickPresets[btn.dataset.preset];
+                        if (!preset) return;
+
+                        const tempInActiveUnit = unit === 'F'
+                            ? Number(preset.tempF.toFixed(1))
+                            : Number(fToC(preset.tempF).toFixed(1));
+
+                        const newEntry = {
+                            id: Date.now() + Math.floor(Math.random() * 1000),
+                            timestamp: Date.now(),
+                            context: preset.context,
+                            temp: tempInActiveUnit,
+                            unit: unit,
+                            pulse: preset.pulse,
+                            notes: preset.notes
+                        };
+
+                        entries.push(newEntry);
+                        saveEntries();
+                        renderDashboard();
+                        if (activeTab === 'timeline') {
+                            renderChronologicalTimeline();
+                        }
+                        showToast(`Logged ${preset.context} (${tempInActiveUnit}°${unit}, ${preset.pulse} bpm)`);
+                    } catch (err) {
+                        console.error('Quick log error:', err);
+                        showToast('Could not save quick log', 'error');
+                    }
+                });
+            });
+
+            // Tap BPM helper
+            const tapBpmBtn = document.getElementById('tapBpmBtn');
+            const pulseInput = document.getElementById('pulseInput');
+            if (tapBpmBtn && pulseInput) {
+                tapBpmBtn.addEventListener('click', () => {
+                    const now = Date.now();
+                    tapTimestamps = tapTimestamps.filter(t => now - t < 5000);
+                    tapTimestamps.push(now);
+                    if (tapTimestamps.length >= 2) {
+                        const intervals = [];
+                        for (let i = 1; i < tapTimestamps.length; i++) {
+                            intervals.push(tapTimestamps[i] - tapTimestamps[i - 1]);
+                        }
+                        const avgMs = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+                        const bpm = Math.round(60000 / avgMs);
+                        if (bpm >= 35 && bpm <= 220) {
+                            pulseInput.value = bpm;
+                            showToast(`Tapped ${bpm} bpm`);
+                        }
+                    } else {
+                        showToast('Keep tapping in rhythm...');
+                    }
+                });
+            }
+
+            // Vitals Form Submission Handler
+            const vitalsForm = document.getElementById('vitalsForm');
+            const tempInput = document.getElementById('tempInput');
+            const notesInput = document.getElementById('notesInput');
+            if (vitalsForm && tempInput && pulseInput) {
+                vitalsForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    try {
+                        const tempVal = parseFloat(tempInput.value);
+                        const pulseVal = parseInt(pulseInput.value, 10);
+                        if (Number.isNaN(tempVal) || Number.isNaN(pulseVal)) {
+                            showToast('Please enter valid temperature and pulse', 'error');
+                            return;
+                        }
+
+                        const newEntry = {
+                            id: Date.now(),
+                            timestamp: Date.now(),
+                            context: selectedContext,
+                            temp: Number(tempVal.toFixed(1)),
+                            unit: unit,
+                            pulse: pulseVal,
+                            notes: notesInput ? notesInput.value.trim() : ''
+                        };
+
+                        entries.push(newEntry);
+                        saveEntries();
+                        tempInput.value = '';
+                        pulseInput.value = '';
+                        if (notesInput) notesInput.value = '';
+                        renderDashboard();
+                        if (activeTab === 'timeline') renderChronologicalTimeline();
+                        showToast('Vitals saved');
+                    } catch (err) {
+                        console.error('Save vitals error:', err);
+                        showToast('Error saving vitals', 'error');
+                    }
+                });
+            }
+
+            // Timeline metric & order controls
+            document.querySelectorAll('.timeline-metric-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    timelineMetric = btn.dataset.metric || 'temp';
+                    document.querySelectorAll('.timeline-metric-btn').forEach(b => {
+                        b.className = b === btn
+                            ? 'timeline-metric-btn px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-zinc-950 transition'
+                            : 'timeline-metric-btn px-3 py-1 rounded-lg text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition';
+                    });
+                    renderChronologicalTimeline();
+                });
+            });
+
+            document.querySelectorAll('.timeline-context-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    timelineContextFilter = btn.dataset.contextFilter || 'All';
+                    document.querySelectorAll('.timeline-context-btn').forEach(b => {
+                        b.className = b === btn
+                            ? 'timeline-context-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/40 transition'
+                            : 'timeline-context-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-800 text-zinc-400 hover:text-zinc-200 transition';
+                    });
+                    renderChronologicalTimeline();
+                });
+            });
+
+            const orderToggleBtn = document.getElementById('timelineOrderBtn');
+            if (orderToggleBtn) {
+                orderToggleBtn.addEventListener('click', () => {
+                    timelineOrder = timelineOrder === 'asc' ? 'desc' : 'asc';
+                    orderToggleBtn.textContent = timelineOrder === 'asc' ? 'Oldest First ↑' : 'Newest First ↓';
+                    renderChronologicalTimeline();
+                });
+            }
+
+            // Step Counter Quick-Add & Form
+            const stepCountInput = document.getElementById('stepCountInput');
+            document.querySelectorAll('.quick-step-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (!stepCountInput) return;
+                    const addVal = parseInt(btn.dataset.addSteps || '0', 10);
+                    const current = parseInt(stepCountInput.value || '0', 10) || 0;
+                    stepCountInput.value = current + addVal;
+                });
+            });
+
+            const stepsForm = document.getElementById('stepsForm');
+            const stepTagInput = document.getElementById('stepTagInput');
+            const stepNotesInput = document.getElementById('stepNotesInput');
+            if (stepsForm && stepDateInput && stepCountInput) {
+                stepsForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const dateVal = stepDateInput.value;
+                    const countVal = parseInt(stepCountInput.value, 10);
+                    if (!dateVal || Number.isNaN(countVal) || countVal < 0) {
+                        showToast('Please enter a valid date and step count', 'error');
+                        return;
+                    }
+
+                    stepEntries.push({
+                        id: Date.now(),
+                        date: dateVal,
+                        steps: countVal,
+                        tag: stepTagInput ? stepTagInput.value : 'Daily Movement',
+                        notes: stepNotesInput ? stepNotesInput.value.trim() : ''
+                    });
+
+                    saveStepEntries();
+                    stepCountInput.value = '';
+                    if (stepNotesInput) stepNotesInput.value = '';
+                    renderStepsTab();
+                    showToast(`Saved ${countVal.toLocaleString()} steps`);
+                });
+            }
+
+            const stepsOrderBtn = document.getElementById('stepsOrderBtn');
+            if (stepsOrderBtn) {
+                stepsOrderBtn.addEventListener('click', () => {
+                    stepsOrder = stepsOrder === 'asc' ? 'desc' : 'asc';
+                    stepsOrderBtn.textContent = stepsOrder === 'asc' ? 'Oldest First ↑' : 'Newest First ↓';
+                    renderStepsTab();
+                });
+            }
+
+            // Initial Render
+            updateUnitUI();
+            renderStepsTab();
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>
